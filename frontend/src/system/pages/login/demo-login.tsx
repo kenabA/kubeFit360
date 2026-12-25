@@ -22,7 +22,7 @@ export function DemoLogin() {
         <ThemedDialog
           theme="info"
           title="Shared Demo Account"
-          message="Other visitors use this demo too, so the data may change while you are looking around. That is completely normal. Everything is reset each night, so please do not enter any personal details."
+          message="This demo is shared, so the data may change as others use it. It resets every night."
           ctaText="Continue"
           mutationFn={() => demoLogin(selectedRole)}
           isPending={isDemoPending}
