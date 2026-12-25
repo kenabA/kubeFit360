@@ -37,18 +37,18 @@ export default function useMembersAnalytics() {
 
   useEffect(() => {
     if (memberStats) {
+      // The list is empty until the gym has its first member
       const stats = memberStats[0];
-      const membershipStats = memberStats[0];
       setStats({
-        active: stats.active,
-        inactive: stats.inactive,
-        total: stats.total,
+        active: stats?.active ?? 0,
+        inactive: stats?.inactive ?? 0,
+        total: stats?.total ?? 0,
       });
 
       setMembershipRatio({
-        basic: membershipStats.basic,
-        enterprise: membershipStats.enterprise,
-        total: membershipStats.total,
+        basic: stats?.basic ?? 0,
+        enterprise: stats?.enterprise ?? 0,
+        total: stats?.total ?? 0,
       });
     }
   }, [memberStats]);

@@ -17,12 +17,13 @@ export default function useEquipmentsAnalytics() {
   } = useEquipmentsStats();
   useEffect(() => {
     if (equipmentsStats) {
+      // The list is empty until the gym has its first equipment
       const stats = equipmentsStats[0];
       setStats({
-        active: stats.active,
-        inactive: stats.inactive,
-        total: stats.total,
-        underMaintenance: stats.underMaintenance,
+        active: stats?.active ?? 0,
+        inactive: stats?.inactive ?? 0,
+        total: stats?.total ?? 0,
+        underMaintenance: stats?.underMaintenance ?? 0,
       });
     }
   }, [equipmentsStats]);
