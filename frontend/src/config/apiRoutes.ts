@@ -1,4 +1,5 @@
-export const BASE_URL = import.meta.env.VITE_BASE_URL;
+// The backend runs on the same domain as the website
+export const BASE_URL = "/api/v1";
 
 export const buildApiRoute = (path: string) => `${BASE_URL}/${path}`;
 
@@ -7,6 +8,7 @@ export const API_ROUTES = {
     AUTHENTICATE_USER: buildApiRoute("auth/authenticateUser"),
     ONE_TIME_VERIFICATION: buildApiRoute("auth/one-time-verification"),
     LOGIN: buildApiRoute("auth/login"),
+    DEMO_LOGIN: buildApiRoute("auth/demoLogin"),
     LOGOUT: buildApiRoute("auth/logout"),
     SIGNUP: buildApiRoute("auth/signup"),
     SIGNUP_REQUEST: buildApiRoute("auth/signupRequest"),
