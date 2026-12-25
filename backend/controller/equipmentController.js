@@ -115,6 +115,8 @@ exports.deleteEquipment = catchAsync(async (req, res, next) => {
 
 exports.getEquipmentStats = catchAsync(async (req, res, next) => {
   const stats = await Equipment.aggregate([
+    // Recommended equipments have not been bought yet
+    { $match: { status: { $ne: 'recommended' } } },
     {
       $group: {
         _id: null,
