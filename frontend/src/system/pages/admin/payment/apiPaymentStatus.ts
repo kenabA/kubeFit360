@@ -2,14 +2,16 @@ import { API_ROUTES } from "@/config/apiRoutes";
 import { _axios } from "@/config/axios";
 import { AxiosError } from "axios";
 
-async function apiPaymentStatus(id: string): Promise<any> {
+async function apiPaymentStatus(data: string): Promise<any> {
   try {
     const response = await _axios.post(`${API_ROUTES.USER.PAYMENT_STATUS}`, {
-      transaction_uuid: id,
+      data,
     });
     return response;
   } catch (err) {
     const backendError = err as AxiosError<any>;
+    // Already verified, which happens when the page is opened again
+    if (backendError.response?.status === 409) return null;
     throw new Error(
       backendError?.response?.data.message || backendError.message
     );

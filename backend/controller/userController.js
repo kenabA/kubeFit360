@@ -5,11 +5,8 @@ const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
 const filterObj = require('../utils/filterObj');
 const generatePassword = require('../utils/generatePassword');
-const { randomUUID } = require('crypto');
 
-const {
-  initiateEsewaPaymentInternal,
-} = require('../utils/initiateEsewaPayment');
+const createPaymentLink = require('../utils/createPaymentLink');
 
 const Transaction = require('../models/transactionModel');
 const Email = require('./../utils/email');
@@ -281,11 +278,10 @@ exports.processClientRequest = catchAsync(async (req, res, next) => {
     client.status = status;
   } else if (status === 'approved') {
     client.status = 'approved';
-    const paymentUrl = await initiateEsewaPaymentInternal({
-      user_id: client._id,
-      membershipType: client.membershipType,
-      transaction_uuid: randomUUID(),
-    });
+    const paymentUrl = await createPaymentLink(
+      client._id,
+      client.membershipType,
+    );
 
     try {
       await new Email(client, paymentUrl).sendClientApproval();
@@ -411,11 +407,7 @@ exports.extendMembership = catchAsync(async (req, res, next) => {
     });
   }
 
-  const paymentUrl = await initiateEsewaPaymentInternal({
-    user_id: clientIdFromParams,
-    membershipType: membershipType,
-    transaction_uuid: randomUUID(),
-  });
+  const paymentUrl = await createPaymentLink(client._id, membershipType);
 
   try {
     await new Email(client, paymentUrl).sendPayment();

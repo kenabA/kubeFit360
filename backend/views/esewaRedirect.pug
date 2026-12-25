@@ -1,0 +1,16 @@
+doctype html
+html(lang='en')
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1.0')
+    title Taking you to eSewa
+    style.
+      body { font-family: sans-serif; text-align: center; padding: 20vh 24px; color: #444; }
+      button { background: #dd7318; color: white; border: 0; border-radius: 6px; padding: 12px 20px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  body
+    p Taking you to eSewa to pay Rs. #{fields.total_amount} ...
+    form(method='POST', action=action)
+      each value, name in fields
+        input(type='hidden', name=name, value=value)
+      button(type='submit') Continue to eSewa
+    script document.forms[0].submit();

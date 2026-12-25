@@ -12,11 +12,13 @@ function useEsewaPaymentStatus() {
     mutate: verifyPaymentStatus,
     isSuccess,
     isPending,
+    isError,
   } = useMutation({
-    mutationFn: (id: string) => {
-      return apiPaymentStatus(id);
+    mutationFn: (data: string) => {
+      return apiPaymentStatus(data);
     },
     onSuccess: async (paymentResponse) => {
+      if (!paymentResponse) return;
       const token = paymentResponse.data.token;
       const data = await apiGetCurrentUser();
       if (
@@ -38,7 +40,7 @@ function useEsewaPaymentStatus() {
       });
     },
   });
-  return { verifyPaymentStatus, isSuccess, isPending };
+  return { verifyPaymentStatus, isSuccess, isPending, isError };
 }
 
 export default useEsewaPaymentStatus;

@@ -1,68 +1,59 @@
-const loadEsewa = require('../utils/loadEsewa');
+const pug = require('pug');
 const Transaction = require('../models/transactionModel');
-const {
-  initiateEsewaPaymentInternal,
-} = require('../utils/initiateEsewaPayment');
 const Client = require('../models/clientModal');
+const catchAsync = require('../utils/catchAsync');
+const getSiteUrl = require('../utils/getSiteUrl');
 const membershipPlans = require('../utils/membershipPlans');
+const { getPaymentFields, readPaymentResult } = require('../utils/esewa');
 
 const {
   createAndSendAndMailToken,
   createAndSendToken,
 } = require('../utils/token');
 
-const EsewaInitiatePayment = async (req, res) => {
-  const { user_id, membershipType, transaction_uuid } = req.body;
+// Opened from the email. The browser of the member submits the form to eSewa,
+// since eSewa may not accept requests from a server outside Nepal
+const openPaymentPage = catchAsync(async (req, res) => {
+  const siteUrl = getSiteUrl();
+  const transaction = await Transaction.findOne({
+    transaction_uuid: req.params.id,
+  });
 
-  try {
-    const paymentUrl = await initiateEsewaPaymentInternal({
-      user_id,
-      membershipType,
-      transaction_uuid,
-    });
+  if (!transaction) return res.redirect(`${siteUrl}/payment-failure`);
+  // Stops the member from paying for the same thing twice
+  if (transaction.status === 'COMPLETE') return res.redirect(`${siteUrl}/login`);
 
-    return res.send({ url: paymentUrl });
-  } catch (error) {
-    console.error(error);
-    return res.status(400).json({ error: 'Failed to initiate payment' });
-  }
-};
+  const html = pug.renderFile(`${__dirname}/../views/esewaRedirect.pug`, {
+    action: process.env.ESEWAPAYMENT_URL,
+    fields: getPaymentFields(transaction, siteUrl),
+  });
+
+  // Each visit needs a new id, so the page must not be saved by the browser
+  res.set('Cache-Control', 'no-store').send(html);
+});
 
 const paymentStatus = async (req, res) => {
-  const { transaction_uuid } = req.body; // Extract data from request body
+  const result = readPaymentResult(req.body.data);
 
-  if (typeof transaction_uuid !== 'string') {
-    return res.status(400).json({ message: 'Transaction not found' });
+  if (!result || result.status !== 'COMPLETE') {
+    return res
+      .status(400)
+      .json({ message: 'Payment not completed yet or failed' });
   }
 
   try {
-    const transaction = await Transaction.findOne({ transaction_uuid });
-    if (!transaction) {
+    const transaction = await Transaction.findOne({
+      transaction_uuid: result.transactionUuid,
+    });
+    if (!transaction || transaction.amount !== result.amount) {
       return res.status(400).json({ message: 'Transaction not found' });
     }
 
     // Stops the same payment from extending the membership more than once
     if (transaction.status === 'COMPLETE') {
       return res
-        .status(400)
+        .status(409)
         .json({ message: 'This payment has already been verified' });
-    }
-
-    const { EsewaCheckStatus } = await loadEsewa();
-    const paymentStatusCheck = await EsewaCheckStatus(
-      transaction.amount,
-      transaction.transaction_uuid,
-      process.env.MERCHANT_ID,
-      process.env.ESEWAPAYMENT_STATUS_CHECK_URL,
-    );
-
-    if (
-      paymentStatusCheck.status !== 200 ||
-      paymentStatusCheck.data.status !== 'COMPLETE'
-    ) {
-      return res
-        .status(400)
-        .json({ message: 'Payment not completed yet or failed' });
     }
 
     const client = await Client.findById(transaction.user);
@@ -98,7 +89,7 @@ const paymentStatus = async (req, res) => {
     );
     if (!completed) {
       return res
-        .status(400)
+        .status(409)
         .json({ message: 'This payment has already been verified' });
     }
 
@@ -119,4 +110,4 @@ const paymentStatus = async (req, res) => {
   }
 };
 
-module.exports = { EsewaInitiatePayment, paymentStatus };
+module.exports = { openPaymentPage, paymentStatus };

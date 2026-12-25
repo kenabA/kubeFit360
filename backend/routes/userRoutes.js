@@ -25,20 +25,17 @@ const {
   checkMembership,
 } = require('../controller/authController');
 const {
-  EsewaInitiatePayment,
+  openPaymentPage,
   paymentStatus,
 } = require('../controller/esewaController');
 const router = express.Router();
 
+router.get('/pay/:id', openPaymentPage);
 router.route('/payment-status').post(paymentStatus);
 
 router.get('/getUsersAnalytics', getUsersCountByRole);
 
 router.use(protect);
-
-router
-  .route('/initiate-payment')
-  .post(restrictTo('admin'), EsewaInitiatePayment);
 
 router.get('/me', getMe, getUser);
 

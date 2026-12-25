@@ -29,7 +29,7 @@ I built this as my final year project. Small gyms often manage their members, pa
 1. A visitor fills in the sign up form and picks a plan.
 2. The admin approves or rejects the request.
 3. Once approved, the member gets an eSewa payment link by email.
-4. The backend checks the payment with eSewa before activating the membership.
+4. The backend checks the signature of the payment result before activating the membership.
 5. The member gets a one-time login link and sets their password.
 
 ## Tech stack
@@ -45,8 +45,8 @@ flowchart LR
   Browser -->|website| CDN[Vercel CDN]
   Browser -->|/api/v1| API[Express on a Vercel Function]
   Browser -->|image uploads| Cloudinary
+  Browser -->|payments| eSewa
   API --> DB[(MongoDB Atlas)]
-  API --> eSewa
   API --> Email
 ```
 
@@ -56,6 +56,7 @@ Some of the decisions behind it:
 - **Permissions are checked in the backend.** The frontend hides pages by role, but every route also checks the role, and members can only reach their own records.
 - **The demo is kept apart from the real data.** Both share one database. Each request remembers who made it, and a Mongoose plugin limits every query to the right side, so a new route cannot forget to do it.
 - **A payment only counts once.** A transaction moves to complete in a single database update, so opening the success page again does not extend the membership twice.
+- **The browser talks to eSewa, not the server.** eSewa may refuse servers outside Nepal, so the member's browser opens the payment page. The result comes back through the browser too, and the backend only trusts it if the signature is valid.
 - **The database connection is reused.** Vercel can use the same instance for many requests, so the connection is kept instead of opening a new one every time.
 
 ## Running it locally

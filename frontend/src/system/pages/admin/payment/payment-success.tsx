@@ -11,8 +11,18 @@ import { base64Decode } from "esewajs";
 
 import { useEffect } from "react";
 import useEsewaPaymentStatus from "./useEsewaPaymentStatus";
+import PaymentFailure from "./payment-failure";
 import Spinner from "@/system/components/spinner";
 import { ROUTES } from "@/config/appRoutes";
+
+// Only used to show the details, the backend is the one that verifies them
+function decodePayment(data: string) {
+  try {
+    return base64Decode(data);
+  } catch {
+    return null;
+  }
+}
 
 export default function PaymentSuccess({
   status,
@@ -22,20 +32,24 @@ export default function PaymentSuccess({
   const location = useLocation();
   // Create a new URLSearchParams object using the search string from location
   const queryParams = new URLSearchParams(location.search);
-  const token = queryParams.get("data");
-  // Decode the JWT without verifying the signature
-  const decoded = base64Decode(token);
+  // A "+" in a url is read as a space
+  const data = queryParams.get("data")?.replace(/ /g, "+") ?? "";
+  const decoded = decodePayment(data);
 
   const handleNavigate = useHandleNavigate();
 
-  const { verifyPaymentStatus, isPending } = useEsewaPaymentStatus();
+  const { verifyPaymentStatus, isPending, isError } = useEsewaPaymentStatus();
 
   useEffect(() => {
-    verifyPaymentStatus(decoded.transaction_uuid);
+    if (decoded) verifyPaymentStatus(data);
   }, []);
 
   if (isPending) {
     return <Spinner />;
+  }
+
+  if (!decoded || isError) {
+    return <PaymentFailure />;
   }
 
   return (
