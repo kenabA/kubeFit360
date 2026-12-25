@@ -4,10 +4,10 @@ const dotenv = require('dotenv');
 // Converts the config.env file to environmental variables
 dotenv.config({ path: './config.env' });
 
-const DB = process.env.DATABASE.replace(
-  '<PASSWORD>',
-  process.env.DATABASE_PASSWORD,
-);
+// MONGODB_URI is set by the Atlas integration on Vercel
+const DB =
+  process.env.MONGODB_URI ||
+  process.env.DATABASE.replace('<PASSWORD>', process.env.DATABASE_PASSWORD);
 
 async function main() {
   await mongoose.connect(DB);
