@@ -93,7 +93,7 @@ const userSchema = new mongoose.Schema(
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) {
     // If the password has not been modified, we don't care and simply return
-    next();
+    return next();
   }
 
   this.password = await bcrypt.hash(this.password, 12);
@@ -128,7 +128,6 @@ userSchema.methods.createPasswordResetToken = function () {
     .digest('hex');
 
   this.passwordResetExpires = Date.now() + 10 * 60 * 1000 + 1000;
-  console.log('Password Reset Expires:', this.passwordResetExpires);
   return resetToken;
 };
 

@@ -16,7 +16,7 @@ const clientSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
-  oneTimeLoginToken: String,
+  oneTimeLoginToken: { type: String, select: false },
   oneTimeLoginTokenExpires: Date,
 });
 

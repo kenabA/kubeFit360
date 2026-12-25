@@ -6,7 +6,7 @@ const AppError = require('../utils/appError');
 const crypto = require('crypto');
 
 const jwt = require('jsonwebtoken');
-const { createAndSendToken } = require('../utils/token');
+const { createAndSendToken, clearCookie } = require('../utils/token');
 const Client = require('../models/clientModal');
 const Email = require('./../utils/email');
 
@@ -29,6 +29,10 @@ exports.signupMemberRequest = catchAsync(async (req, res, next) => {
 
   const { name, email, phoneNumber, gender, address, membershipType } =
     req.body;
+
+  if (typeof email !== 'string') {
+    return next(new AppError('Please provide a valid email', 400));
+  }
 
   // ✅ Check if a pending client already exists with same email
   const existingRequest = await User.findOne({
@@ -68,8 +72,9 @@ exports.signupMemberRequest = catchAsync(async (req, res, next) => {
 exports.login = catchAsync(async (req, res, next) => {
   const { email, password } = req.body;
   // 1) Check if email and password exists
-  if (!email || !password) {
-    return next(new AppError('Please provide your email and password', 404));
+  // Anything other than a string could be used to inject a query into MongoDB
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return next(new AppError('Please provide your email and password', 400));
   }
 
   // 2) Check if user exists on the database
@@ -86,7 +91,11 @@ exports.login = catchAsync(async (req, res, next) => {
     );
   }
 
-  if (!user || !(await user.correctPassword(password, user.password))) {
+  if (
+    !user ||
+    !user.password ||
+    !(await user.correctPassword(password, user.password))
+  ) {
     return next(new AppError('Incorrect email or password', 401));
   }
 
@@ -97,14 +106,15 @@ exports.login = catchAsync(async (req, res, next) => {
 });
 
 exports.logout = (req, res) => {
-  res.cookie('jwt', 'loggedOut', {
-    expired: new Date(Date.now() + 10 * 1000),
-    httpOnly: true,
-  });
+  clearCookie(res);
   res.status(200).json({ status: 'success' });
 };
 
 exports.forgotPassword = catchAsync(async (req, res, next) => {
+  if (typeof req.body.email !== 'string') {
+    return next(new AppError('Please provide your email', 400));
+  }
+
   // 1) Get user based on the posted email
   const user = await User.findOne({ email: req.body.email });
 
@@ -112,7 +122,8 @@ exports.forgotPassword = catchAsync(async (req, res, next) => {
     return next(new AppError('There is no user with email address.', 404));
   }
 
-  if (!user.active) {
+  // Only members have the active field, staffs do not
+  if (user.role === 'member' && !user.active) {
     return next(
       new AppError('User has not been registered into the system yet.', 404),
     );
@@ -159,7 +170,7 @@ exports.resetPassword = catchAsync(async (req, res, next) => {
   });
 
   if (!user) {
-    return next(new AppError('Token is invalid or has expired'));
+    return next(new AppError('Token is invalid or has expired', 400));
   }
 
   user.password = req.body.password;
@@ -175,7 +186,6 @@ exports.protect = catchAsync(async (req, res, next) => {
   // 1) Getting the token and check if its there
   let token;
 
-  console.log(req.headers);
   if (
     req.headers.authorization &&
     req.headers.authorization.startsWith('Bearer')
@@ -184,7 +194,6 @@ exports.protect = catchAsync(async (req, res, next) => {
   } else if (req.cookies.jwt) {
     token = req.cookies.jwt;
   }
-  // it fails here
   if (!token) {
     return next(
       new AppError('You are not logged in! Please log in to get access.', 401),
@@ -264,10 +273,7 @@ exports.updatePassword = catchAsync(async (req, res, next) => {
   await currentUser.save();
 
   // 4. Log user out and send response.
-  res.cookie('jwt', 'loggedOut', {
-    expires: new Date(Date.now() + 10 * 1000),
-    httpOnly: true,
-  });
+  clearCookie(res);
   res.status(200).json({ status: 'success' });
 });
 
@@ -282,33 +288,49 @@ exports.restrictTo = (...roles) => {
   };
 };
 
+// Allows the owner of the resource along with the given roles
+exports.restrictToSelfOr = (...roles) => {
+  return (req, res, next) => {
+    if (req.params.id !== req.user.id && !roles.includes(req.user.role)) {
+      return next(
+        new AppError('You do not have permission to perform this action', 403),
+      );
+    }
+    next();
+  };
+};
+
 exports.setPassword = catchAsync(async (req, res, next) => {
   // 1. Get user from the collection
-  const currentUser = await User.findById(req.user.id);
+  const currentUser = await User.findById(req.user.id).select('+password');
 
   if (!req.body.password || !req.body.passwordConfirm) {
     return next(new AppError('Please provide all the passwords first.'));
   }
 
-  // Clear token fields
-  if (currentUser.oneTimeLoginToken) {
-    currentUser.oneTimeLoginToken = undefined;
-    currentUser.oneTimeLoginTokenExpires = undefined;
+  // This is only for new members, others must provide their current password
+  if (currentUser.password) {
+    return next(new AppError('Password has already been set.', 400));
   }
+
+  // Clear token fields
+  currentUser.oneTimeLoginToken = undefined;
+  currentUser.oneTimeLoginTokenExpires = undefined;
 
   currentUser.password = req.body.password;
   currentUser.passwordConfirm = req.body.passwordConfirm;
   await currentUser.save();
 
-  res.cookie('jwt', 'loggedOut', {
-    expires: new Date(Date.now() + 10 * 1000),
-    httpOnly: true,
-  });
+  clearCookie(res);
   res.status(200).json({ status: 'success' });
 });
 
 exports.oneTimeLogin = catchAsync(async (req, res, next) => {
   const { token } = req.query;
+
+  if (typeof token !== 'string' || !token) {
+    return next(new AppError('Token is invalid or has expired', 400));
+  }
 
   const user = await Client.findOne({
     oneTimeLoginToken: token,
@@ -318,8 +340,6 @@ exports.oneTimeLogin = catchAsync(async (req, res, next) => {
   if (!user) {
     return next(new AppError('Token is invalid or has expired', 400));
   }
-
-  await user.save({ validateBeforeSave: false });
 
   // Log in and send JWT
   createAndSendToken(user, 200, res);

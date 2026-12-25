@@ -1,6 +1,5 @@
 const jwt = require('jsonwebtoken');
 
-const AppError = require('./appError');
 const Email = require('../utils/email');
 
 const signToken = (id) => {
@@ -23,6 +22,11 @@ const setupCookie = async (user) => {
   return { token, cookieOptions };
 };
 
+// The cookie is only cleared if the options match with the ones it was set with
+const clearCookie = (res) => {
+  res.clearCookie('jwt', { httpOnly: true, sameSite: 'None', secure: true });
+};
+
 const createAndSendToken = async (user, statusCode, res) => {
   const { token, cookieOptions } = await setupCookie(user);
   res.cookie('jwt', token, cookieOptions);
@@ -32,24 +36,23 @@ const createAndSendToken = async (user, statusCode, res) => {
     .json({ status: 'Success', token, data: { data: user } });
 };
 
-const createAndSendAndMailToken = async (user, statusCode, res, req) => {
+const createAndSendAndMailToken = async (user, statusCode, res) => {
   const { token, cookieOptions } = await setupCookie(user);
-  try {
-    const loginURL = `${process.env.PROD_URL}/post-payment-login?token=${token}`;
-    await new Email(user, loginURL).sendWelcome();
-  } catch {
-    return new AppError(
-      'There was an error sending the email. Try again later.',
-      500,
-    );
-  }
-
   user.oneTimeLoginToken = token;
   user.oneTimeLoginTokenExpires = new Date(
     Date.now() + process.env.JWT_COOKIE_EXPIRES_IN * 24 * 60 * 60 * 1000,
   );
 
+  // Save before sending the email so that a paid member is always activated
   await user.save({ validateBeforeSave: false });
+  user.oneTimeLoginToken = undefined;
+
+  try {
+    const loginURL = `${process.env.PROD_URL}/post-payment-login?token=${token}`;
+    await new Email(user, loginURL).sendWelcome();
+  } catch (err) {
+    console.error('Could not send the welcome email:', err.message);
+  }
 
   res.cookie('jwt', token, cookieOptions);
   res
@@ -58,6 +61,7 @@ const createAndSendAndMailToken = async (user, statusCode, res, req) => {
 };
 
 module.exports = {
+  clearCookie,
   createAndSendToken,
   createAndSendAndMailToken,
 };
