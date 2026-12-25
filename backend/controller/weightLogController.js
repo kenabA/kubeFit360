@@ -82,7 +82,7 @@ exports.seedLast6MonthsWeights = async (req, res) => {
 };
 
 exports.deleteAllWeights = catchAsync(async (req, res, next) => {
-  await WeightLog.deleteMany();
+  await WeightLog.deleteMany({ user: req.user.id });
   res.status(204).json({
     status: 'success',
   });

@@ -14,8 +14,11 @@ router
   .route('/')
   .post(restrictTo('member'), inputWeight)
   .get(getWeights)
-  .delete(deleteAllWeights);
+  .delete(restrictTo('member'), deleteAllWeights);
 
-router.post('/seed-last-6-months', seedLast6MonthsWeights);
+// Only for filling in dummy data while developing
+if (process.env.NODE_ENV === 'development') {
+  router.post('/seed-last-6-months', seedLast6MonthsWeights);
+}
 
 module.exports = router;

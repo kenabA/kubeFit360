@@ -1,5 +1,5 @@
 const express = require('express');
-const { protect } = require('../controller/authController');
+const { protect, restrictTo } = require('../controller/authController');
 const {
   getAllTransactions,
   deleteAllTransactions,
@@ -9,6 +9,7 @@ const {
 const router = express.Router();
 
 router.use(protect);
+router.use(restrictTo('admin'));
 router.route('/').get(getAllTransactions).delete(deleteAllTransactions);
 router.route('/get-aggregated-transactions').get(getLast6MonthsRevenue);
 

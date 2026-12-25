@@ -16,7 +16,7 @@ router
   .route('/')
   .get(getAllWorkoutPlanTemplates)
   .post(createWorkoutPlanTemplate)
-  .delete(deleteAllWorkoutPlanTemplate);
+  .delete(restrictTo('admin'), deleteAllWorkoutPlanTemplate);
 
 router.route('/:id').delete(deleteWorkoutPlanTemplate);
 

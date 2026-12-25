@@ -121,7 +121,6 @@ exports.updateMe = catchAsync(async (req, res, next) => {
     'phoneNumber',
     'birthDate',
     'gender',
-    'status',
     'address',
   ]);
 
@@ -134,13 +133,30 @@ exports.updateMe = catchAsync(async (req, res, next) => {
 });
 
 exports.updateUser = catchAsync(async (req, res, next) => {
+  // Role, password and membership details can never be changed from here
+  const allowedFields = [
+    'name',
+    'email',
+    'phoneNumber',
+    'birthDate',
+    'gender',
+    'address',
+    'userImage',
+  ];
+
+  if (req.user.role === 'admin') {
+    allowedFields.push('status');
+  }
+
+  const filteredBody = filterObj(req.body, allowedFields);
+
   if (req.body.removeImage) {
-    req.body.userImage = '';
+    filteredBody.userImage = '';
   }
 
   const udpatedUser = await User.findOneAndUpdate(
     { _id: req.params.id },
-    req.body,
+    filteredBody,
     // To run the validators before updating the field & return a updated data
     { new: true, runValidators: true },
   );

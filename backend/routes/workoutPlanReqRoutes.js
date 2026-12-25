@@ -18,7 +18,7 @@ router.use(restrictTo('admin', 'trainer'));
 router
   .route('/')
   .get(getAllWorkoutPlanRequests)
-  .delete(deleteAllWorkoutPlanRequests);
+  .delete(restrictTo('admin'), deleteAllWorkoutPlanRequests);
 router
   .route('/:id')
   .get(getWorkoutPlanRequest)
