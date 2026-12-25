@@ -68,7 +68,7 @@ module.exports = (err, req, res, next) => {
     }
 
     sendErrorDev(err, res);
-  } else if (process.env.NODE_ENV === 'production') {
+  } else {
     if (err.name === 'CastError') {
       err = handleCastErrorDB(err);
     }
