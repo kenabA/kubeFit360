@@ -1,16 +1,18 @@
 export type TAdditionalUserInfoBlockProps<T> = {
+  label: string;
   data: T;
   type?: "description" | "standard";
 };
 
 export default function AdditionalUserInfoBlock<T>({
+  label,
   data,
   type = "standard",
 }: TAdditionalUserInfoBlockProps<T>) {
   return (
     <div className="flex flex-col gap-1">
       <label className="text-xs font-normal text-slate-400">
-        Preferred Days
+        {label}
       </label>
 
       <span className="text-gray text-[16px] capitalize leading-[1.6]">

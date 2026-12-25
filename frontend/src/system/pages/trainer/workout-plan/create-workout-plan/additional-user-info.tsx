@@ -26,12 +26,20 @@ export default function AdditionalUserInfo({
         Additional User Info
       </span>
       <div className="flex flex-col gap-5">
-        <AdditionalUserInfoBlock<TDays[]> data={data.preferredWorkoutDays} />
-        <AdditionalUserInfoBlock<TWorkoutGoals[]> data={data.workoutGoals} />
+        <AdditionalUserInfoBlock<TDays[]>
+          label="Preferred Days"
+          data={data.preferredWorkoutDays}
+        />
+        <AdditionalUserInfoBlock<TWorkoutGoals[]>
+          label="Workout Goals"
+          data={data.workoutGoals}
+        />
         <AdditionalUserInfoBlock<TWorkoutTypePreference[]>
+          label="Workout Type"
           data={data.workoutTypePreference}
         />
         <AdditionalUserInfoBlock<string>
+          label="Additional Notes"
           data={data.additionalNotes}
           type="description"
         />
