@@ -65,7 +65,7 @@ export default function ({
               className="text-gray-tertiary text-xs "
               variant={"secondary"}
             >
-              Rs. {theme === "info" ? 1500 : 6000}
+              Rs. {theme === "info" ? 2500 : 6000}
             </Badge>
           )}
         </Heading>

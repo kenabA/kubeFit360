@@ -73,7 +73,7 @@ export function WebsiteMembershipCards() {
             rs. 6,000
           </Heading>
           <p className="text-center para-large text-gray-tertiary">
-            per 3 month. Just Rs. 2000 per session!
+            per 3 months. Just Rs. 2000 per month!
           </p>
         </div>
         <div className="flex gap-[24px] flex-col items-start">

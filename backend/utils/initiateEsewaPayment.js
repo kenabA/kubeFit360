@@ -1,12 +1,19 @@
 const { EsewaPaymentGateway } = require('esewajs');
 const Transaction = require('../models/transactionModel');
+const membershipPlans = require('./membershipPlans');
 
 exports.initiateEsewaPaymentInternal = async ({
   user_id,
   membershipType,
   transaction_uuid,
 }) => {
-  const amount = membershipType === 'basic' ? 1500 : 6000;
+  const plan = membershipPlans[membershipType];
+
+  if (!plan) {
+    throw new Error('Invalid membership type');
+  }
+
+  const amount = plan.price;
   const reqPayment = await EsewaPaymentGateway(
     amount,
     0,
@@ -30,7 +37,7 @@ exports.initiateEsewaPaymentInternal = async ({
     user: user_id,
     transaction_uuid: transaction_uuid,
     amount: amount,
-    planType: amount <= 1500 ? 'basic' : 'enterprise',
+    planType: membershipType,
     paymentGateway: 'eSewa',
   });
 

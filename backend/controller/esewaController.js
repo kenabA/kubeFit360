@@ -4,6 +4,7 @@ const {
   initiateEsewaPaymentInternal,
 } = require('../utils/initiateEsewaPayment');
 const Client = require('../models/clientModal');
+const membershipPlans = require('../utils/membershipPlans');
 
 const {
   createAndSendAndMailToken,
@@ -26,8 +27,6 @@ const EsewaInitiatePayment = async (req, res) => {
     return res.status(400).json({ error: 'Failed to initiate payment' });
   }
 };
-
-const MONTHS_BY_PLAN = { basic: 1, enterprise: 6 };
 
 const paymentStatus = async (req, res) => {
   const { transaction_uuid } = req.body; // Extract data from request body
@@ -88,7 +87,7 @@ const paymentStatus = async (req, res) => {
     // Active members get the months added on top of their remaining days
     const expiresOn = new Date(isRenewal ? client.renewalDate : nepalTime);
     expiresOn.setMonth(
-      expiresOn.getMonth() + MONTHS_BY_PLAN[transaction.planType],
+      expiresOn.getMonth() + membershipPlans[transaction.planType].months,
     );
 
     // Only one request can move the transaction to complete

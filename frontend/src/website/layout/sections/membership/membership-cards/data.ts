@@ -20,7 +20,7 @@ export const membershipPlanDetails: TMembershipPlanDetails[] = [
   {
     title: "Enterprise",
     price: 6000,
-    description: "per 3 month. Just Rs. 2000 per session!",
+    description: "per 3 months. Just Rs. 2000 per month!",
     features: ["Locker", "Shower", "Steam Sauna", "Save Rs. 1500"],
     buttonText: "Select",
     theme: "primary",
