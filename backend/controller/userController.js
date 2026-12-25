@@ -4,6 +4,7 @@ const APIFeatures = require('../utils/APIFeatures');
 const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
 const filterObj = require('../utils/filterObj');
+const generatePassword = require('../utils/generatePassword');
 const { randomUUID } = require('crypto');
 
 const {
@@ -200,12 +201,32 @@ exports.addUser = catchAsync(async (req, res, next) => {
     return next(new AppError('Demo accounts cannot add an admin', 403));
   }
 
-  const newUser = await User.create({ ...req.body, isDemo: undefined });
+  // Each user gets their own password, which is only sent to their email
+  const password = generatePassword();
+
+  const newUser = await User.create({
+    ...req.body,
+    password,
+    passwordConfirm: password,
+    isDemo: undefined,
+  });
   newUser.password = undefined;
 
   // Demo accounts must not be able to send emails to anyone
   if (!req.user.isDemo) {
-    await new Email(newUser).sendWelcomeStaff();
+    try {
+      await new Email(newUser).sendWelcomeStaff(password);
+    } catch (err) {
+      console.log(err);
+      // Without the email nobody knows the password, so let the admin try again
+      await User.findOneAndDelete({ _id: newUser._id });
+      return next(
+        new AppError(
+          'There was an error sending the email. Try again later.',
+          500,
+        ),
+      );
+    }
   }
 
   res.status(201).json({

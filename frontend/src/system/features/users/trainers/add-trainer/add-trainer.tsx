@@ -31,11 +31,9 @@ export default function AddTrainer({
     setValue,
     formState: { errors },
   } = useForm<TAddTrainerFormProps>({
-    // TODO : The default password will be the role and after adding user, a mail should go stating that the default password is 'trainer' suggesting user to change it
+    // The backend creates the password and sends it to the email of the user
     defaultValues: {
       role: "trainer",
-      password: "asdasdasd",
-      passwordConfirm: "asdasdasd",
     },
     resolver: zodResolver(trainerSchema),
   });

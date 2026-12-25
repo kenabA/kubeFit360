@@ -29,11 +29,9 @@ export default function AddMaintainer({
     setValue,
     formState: { errors },
   } = useForm<TAddMaintainerFormProps>({
-    // TODO : The default password will be the role and after adding user, a mail should go stating that the default password is 'maintainer' suggesting user to change it
+    // The backend creates the password and sends it to the email of the user
     defaultValues: {
       role: "maintainer",
-      password: "asdasdasd",
-      passwordConfirm: "asdasdasd",
     },
     resolver: zodResolver(maintainerSchema),
   });

@@ -11,6 +11,4 @@ export const maintainerSchema = z.object({
   role: z.string().nonempty("Please provide a valid role"),
   address: z.string().nonempty("Please specify maintainer's address"),
   userImage: z.string().optional(),
-  password: z.string().nonempty("Please specify the password"),
-  passwordConfirm: z.string().nonempty("Please re-specify the password"),
 });
