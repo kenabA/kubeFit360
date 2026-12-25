@@ -152,7 +152,7 @@ export default function Footer() {
           rel="noopener noreferrer"
           className="text-primary font-medium hover:text-primary-hover"
         >
-          Kenab Kushal KC
+          Kenab Kushal K.C.
         </a>
       </p>
     </section>
