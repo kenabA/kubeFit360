@@ -92,26 +92,16 @@ const userSchema = new mongoose.Schema(
 );
 
 // Runs in between creating the data and saving it to the db
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) {
-    // If the password has not been modified, we don't care and simply return
-    return next();
-  }
+userSchema.pre('save', async function () {
+  // If the password has not been modified, we don't care and simply return
+  if (!this.isModified('password')) return;
 
   this.password = await bcrypt.hash(this.password, 12);
 
   // Because we do not want to put the confirmedPassword in the database
   this.passwordConfirm = undefined;
 
-  next();
-});
-
-userSchema.pre('save', function (next) {
-  if (!this.isModified('password') || this.isNew) {
-    return next();
-  }
-  this.passwordChangedAt = Date.now() - 1000;
-  next();
+  if (!this.isNew) this.passwordChangedAt = Date.now() - 1000;
 });
 
 // Check if the password matches with the login request's pp value
