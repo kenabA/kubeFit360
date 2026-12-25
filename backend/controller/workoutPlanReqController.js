@@ -10,7 +10,13 @@ exports.createWorkoutPlanRequests = catchAsync(async (req, res, next) => {
       message: 'Request body is missing',
     });
   }
-  const newWorkoutPlanRequest = await WorkoutPlanRequests.create(req.body);
+  const newWorkoutPlanRequest = await WorkoutPlanRequests.create({
+    ...req.body,
+    // The request always belongs to the logged in member
+    member: req.user.id,
+    status: 'pending',
+    generatedPlan: undefined,
+  });
 
   res.status(201).json({
     status: 'success',

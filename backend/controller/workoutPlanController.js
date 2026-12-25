@@ -3,6 +3,10 @@ const WorkoutPlanRequests = require('../models/workoutPlanReqModal');
 const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
 
+// Members can only access the plans that were made for them
+const isOwnPlan = (plan, user) =>
+  user.role !== 'member' || String(plan.request?.member?._id) === user.id;
+
 exports.createWorkoutPlan = catchAsync(async (req, res, next) => {
   if (!req.body || Object.keys(req.body).length === 0) {
     return res.status(400).json({
@@ -11,10 +15,10 @@ exports.createWorkoutPlan = catchAsync(async (req, res, next) => {
     });
   }
 
-  const memberId = req.body.member;
   const requestId = req.body.request;
 
-  await WorkoutPlan.findOneAndDelete({ member: memberId });
+  // Replace the previous plan of the same request, if there is any
+  await WorkoutPlan.findOneAndDelete({ request: String(requestId) });
 
   const newPlan = await WorkoutPlan.create(req.body);
 
@@ -35,7 +39,7 @@ exports.getWorkoutPlan = catchAsync(async (req, res, next) => {
     populate: [{ path: 'member' }, { path: 'trainer' }],
   });
 
-  if (!plan) {
+  if (!plan || !isOwnPlan(plan, req.user)) {
     return next(new AppError(`No plan found with that id`, 404));
   }
 
@@ -85,13 +89,16 @@ exports.getAllWorkoutPlan = catchAsync(async (req, res, next) => {
 });
 
 exports.deleteWorkoutPlan = catchAsync(async (req, res, next) => {
-  const workoutPlan = await WorkoutPlan.findOneAndDelete({
-    _id: req.params.id,
+  const workoutPlan = await WorkoutPlan.findById(req.params.id).populate({
+    path: 'request',
+    populate: 'member',
   });
 
-  if (!workoutPlan) {
+  if (!workoutPlan || !isOwnPlan(workoutPlan, req.user)) {
     return next(new AppError('No workout plan found with that id', 404));
   }
+
+  await workoutPlan.deleteOne();
 
   res.status(204).json({ status: 'success' });
 });
