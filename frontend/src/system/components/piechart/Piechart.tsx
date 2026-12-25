@@ -6,6 +6,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import NoData from "../no-data/NoData";
 
 export default function Component({
   count,
@@ -20,6 +21,16 @@ export default function Component({
   nameKey: string;
   entity: string;
 }) {
+  if (!count) {
+    return (
+      <NoData
+        className="py-12"
+        title={`No ${entity} Data`}
+        description={`No ${entity.toLowerCase()} data available at the moment.`}
+      />
+    );
+  }
+
   return (
     <ChartContainer
       config={config}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import useMembersStats from "./useMembersStats";
 import { getMemberChartData } from "./membersChartData";
 import { getMembershipChartData } from "./membershipChartData";
@@ -18,40 +18,31 @@ export type TMembershipStats = {
 export type TStats = TMembersStats & TMembershipStats;
 
 export default function useMembersAnalytics() {
-  const [stats, setStats] = useState<TMembersStats>({
-    active: 0,
-    inactive: 0,
-    total: 0,
-  });
-
-  const [membershipRatio, setMembershipRatio] = useState<TMembershipStats>({
-    basic: 0,
-    enterprise: 0,
-    total: 0,
-  });
-
   const {
     data: { data: memberStats },
     error,
   } = useMembersStats();
 
-  useEffect(() => {
-    if (memberStats) {
-      // The list is empty until the gym has its first member
-      const stats = memberStats[0];
-      setStats({
-        active: stats?.active ?? 0,
-        inactive: stats?.inactive ?? 0,
-        total: stats?.total ?? 0,
-      });
+  // The list is empty until the gym has its first member
+  const data = memberStats[0];
 
-      setMembershipRatio({
-        basic: stats?.basic ?? 0,
-        enterprise: stats?.enterprise ?? 0,
-        total: stats?.total ?? 0,
-      });
-    }
-  }, [memberStats]);
+  const stats = useMemo<TMembersStats>(
+    () => ({
+      active: data?.active ?? 0,
+      inactive: data?.inactive ?? 0,
+      total: data?.total ?? 0,
+    }),
+    [data]
+  );
+
+  const membershipRatio = useMemo<TMembershipStats>(
+    () => ({
+      basic: data?.basic ?? 0,
+      enterprise: data?.enterprise ?? 0,
+      total: data?.total ?? 0,
+    }),
+    [data]
+  );
 
   const chartData = useMemo(() => getMemberChartData(stats), [stats]);
 

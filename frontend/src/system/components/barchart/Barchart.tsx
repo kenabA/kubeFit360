@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/chart";
 
 import { cn } from "@/lib/utils";
+import NoData from "../no-data/NoData";
 
 const chartConfig = {
   workoutPlan: {
@@ -22,9 +23,19 @@ export function Barchart({
   stats,
 }: {
   className: string;
-  stats: any;
+  stats: { month: string; workoutPlan: number }[];
 }) {
-  console.log(stats);
+  // The months are always sent, even when no plans were created in them
+  if (stats.every((stat) => stat.workoutPlan === 0)) {
+    return (
+      <NoData
+        className="py-12"
+        title="No Workout Plans Data"
+        description="No workout plans data available at the moment."
+      />
+    );
+  }
+
   return (
     <Card className="shadow-none border-none">
       <ChartContainer
