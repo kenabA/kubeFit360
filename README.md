@@ -2,7 +2,7 @@
 
 An all-in-one gym management system. It has a public website for the gym and a separate dashboard for the admin, trainers, maintainers and members.
 
-**[Live website](https://kubefit360.kenab.com.np)** · **[Try the demo](https://kubefit360.kenab.com.np/login)**
+**[Live website](https://kubefit.kenab.com.np)** · **[Try the demo](https://kubefit.kenab.com.np/login)**
 
 > No account needed. Open the login page and pick a demo role to log in with one click. The demo has its own sample data, which resets every night, so feel free to add, edit and delete things.
 
