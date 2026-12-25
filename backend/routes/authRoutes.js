@@ -2,6 +2,7 @@ const express = require('express');
 const {
   // signup,
   login,
+  demoLogin,
   forgotPassword,
   resetPassword,
   logout,
@@ -15,6 +16,7 @@ const router = express.Router();
 // Change the route of sign up to request
 router.post('/signupRequest', signupMemberRequest);
 router.post('/login', login);
+router.post('/demoLogin', demoLogin);
 router.get('/logout', logout);
 router.get('/authenticateUser', authenticateUser);
 router.get('/one-time-verification', oneTimeLogin);

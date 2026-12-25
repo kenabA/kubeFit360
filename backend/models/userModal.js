@@ -82,6 +82,8 @@ const userSchema = new mongoose.Schema(
       message: 'A user must re-type their password.',
     },
     userImage: String,
+    // The accounts that anyone can try out from the login page
+    isDemo: Boolean,
     passwordChangedAt: Date,
     passwordResetToken: { type: String, select: false },
     passwordResetExpires: Date,

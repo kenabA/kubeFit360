@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+const mongoose = require('mongoose');
 
 const weightLogSchema = new mongoose.Schema({
   user: {
@@ -16,4 +16,6 @@ const weightLogSchema = new mongoose.Schema({
   },
 });
 
-export const WeightLog = mongoose.model('WeightLog', weightLogSchema);
+const WeightLog = mongoose.model('WeightLog', weightLogSchema);
+
+module.exports = { WeightLog };

@@ -1,6 +1,7 @@
 const express = require('express');
 const {
   protect,
+  blockDemo,
   restrictTo,
   restrictToSelfOr,
 } = require('../controller/authController');
@@ -22,7 +23,7 @@ router
   .route('/')
   .post(restrictTo('trainer'), createWorkoutPlan)
   .get(restrictTo('trainer', 'admin'), getAllWorkoutPlan)
-  .delete(restrictTo('admin'), deleteAllWorkoutPlan);
+  .delete(restrictTo('admin'), blockDemo, deleteAllWorkoutPlan);
 
 router.route('/stats').get(restrictTo('trainer'), getMonthlyStatsByTrainer);
 

@@ -23,6 +23,12 @@ module.exports = class Email {
   }
 
   async send(template, subject) {
+    // Emails are optional, the system still works without them
+    if (!process.env.EMAIL_HOST) {
+      console.log(`Email is not set up, skipped: ${subject}`);
+      return;
+    }
+
     // Send the actual email
 
     const html = pug.renderFile(`${__dirname}/../views/email/${template}.pug`, {

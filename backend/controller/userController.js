@@ -150,6 +150,12 @@ exports.updateUser = catchAsync(async (req, res, next) => {
 
   const filteredBody = filterObj(req.body, allowedFields);
 
+  // Keeps the demo accounts usable for everyone
+  if (await User.exists({ _id: req.params.id, isDemo: true })) {
+    delete filteredBody.email;
+    delete filteredBody.status;
+  }
+
   if (req.body.removeImage) {
     filteredBody.userImage = '';
   }
@@ -168,6 +174,10 @@ exports.updateUser = catchAsync(async (req, res, next) => {
 });
 
 exports.deleteUser = catchAsync(async (req, res, next) => {
+  if (await User.exists({ _id: req.params.id, isDemo: true })) {
+    return next(new AppError('Demo accounts cannot be deleted', 403));
+  }
+
   const user = await User.findOneAndDelete({
     _id: req.params.id,
   });
@@ -186,10 +196,17 @@ exports.addUser = catchAsync(async (req, res, next) => {
       message: 'Request body is missing',
     });
   }
-  const newUser = await User.create(req.body);
+  if (req.user.isDemo && req.body.role === 'admin') {
+    return next(new AppError('Demo accounts cannot add an admin', 403));
+  }
+
+  const newUser = await User.create({ ...req.body, isDemo: undefined });
   newUser.password = undefined;
 
-  await new Email(newUser).sendWelcomeStaff();
+  // Demo accounts must not be able to send emails to anyone
+  if (!req.user.isDemo) {
+    await new Email(newUser).sendWelcomeStaff();
+  }
 
   res.status(201).json({
     status: 'success',
@@ -238,7 +255,10 @@ exports.processClientRequest = catchAsync(async (req, res, next) => {
     });
   }
 
-  if (status === 'approved') {
+  if (req.user.isDemo) {
+    // Demo accounts must not send emails or create payments
+    client.status = status;
+  } else if (status === 'approved') {
     client.status = 'approved';
     const paymentUrl = await initiateEsewaPaymentInternal({
       user_id: client._id,
@@ -360,6 +380,13 @@ exports.extendMembership = catchAsync(async (req, res, next) => {
       status: 'fail',
       message:
         'Downgrades to Basic can only be made after your current plan expires.',
+    });
+  }
+
+  if (req.user.isDemo) {
+    return res.status(200).json({
+      status: 'success',
+      message: 'Payments and emails are turned off for demo accounts.',
     });
   }
 

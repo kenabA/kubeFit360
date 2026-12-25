@@ -1,6 +1,10 @@
 const express = require('express');
 
-const { protect, restrictTo } = require('../controller/authController');
+const {
+  protect,
+  restrictTo,
+  blockDemo,
+} = require('../controller/authController');
 const {
   getAllWorkoutPlanRequests,
   createWorkoutPlanRequests,
@@ -18,7 +22,7 @@ router.use(restrictTo('admin', 'trainer'));
 router
   .route('/')
   .get(getAllWorkoutPlanRequests)
-  .delete(restrictTo('admin'), deleteAllWorkoutPlanRequests);
+  .delete(restrictTo('admin'), blockDemo, deleteAllWorkoutPlanRequests);
 router
   .route('/:id')
   .get(getWorkoutPlanRequest)

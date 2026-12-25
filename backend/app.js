@@ -10,19 +10,11 @@ const workoutPlanTemplateRouter = require('./routes/workoutPlanTemplateRoutes');
 const noticesRouter = require('./routes/noticesRoutes');
 const weightsRouter = require('./routes/weightsRoutes');
 const transactionsRouter = require('./routes/transactionsRouter');
+const demoRouter = require('./routes/demoRoutes');
 const AppError = require('./utils/appError');
 const globalErrorHandler = require('./controller/errorController');
 const cookieParser = require('cookie-parser');
-const cors = require('cors');
 const app = express();
-
-const corsOptions = {
-  origin: 'https://kube-fit-360-plum.vercel.app',
-  credentials: true,
-};
-
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
 
 // Middleware to get detailed info about the request on the console of the backend server
 if (process.env.NODE_ENV === 'development') {
@@ -32,9 +24,6 @@ if (process.env.NODE_ENV === 'development') {
 // Middleware to parse the incoming JSON to object
 app.use(cookieParser());
 app.use(express.json());
-
-// Middleware to serve static files
-app.use(express.static(`${__dirname}/public`));
 
 app.use('/api/v1/users', userRouter);
 app.use('/api/v1/auth', authRouter);
@@ -46,6 +35,7 @@ app.use('/api/v1/workoutPlanTemplate', workoutPlanTemplateRouter);
 app.use('/api/v1/notices', noticesRouter);
 app.use('/api/v1/transactions', transactionsRouter);
 app.use('/api/v1/weights', weightsRouter);
+app.use('/api/v1/demo', demoRouter);
 
 app.all('*', (req, res, next) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));

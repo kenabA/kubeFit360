@@ -9,6 +9,7 @@ const jwt = require('jsonwebtoken');
 const { createAndSendToken, clearCookie } = require('../utils/token');
 const Client = require('../models/clientModal');
 const Email = require('./../utils/email');
+const getSiteUrl = require('../utils/getSiteUrl');
 
 // exports.signup = catchAsync(async (req, res, next) => {
 
@@ -105,6 +106,20 @@ exports.login = catchAsync(async (req, res, next) => {
   createAndSendToken(user, 200, res);
 });
 
+// Logs into the demo account of the given role, without needing a password
+exports.demoLogin = catchAsync(async (req, res, next) => {
+  const user = await User.findOne({
+    isDemo: true,
+    role: String(req.body.role),
+  });
+
+  if (!user) {
+    return next(new AppError('No demo account found for that role', 404));
+  }
+
+  createAndSendToken(user, 200, res);
+});
+
 exports.logout = (req, res) => {
   clearCookie(res);
   res.status(200).json({ status: 'success' });
@@ -134,7 +149,7 @@ exports.forgotPassword = catchAsync(async (req, res, next) => {
   await user.save({ validateBeforeSave: false });
 
   // 3) Send it to the user's email
-  const resetUrl = `${process.env.PROD_URL}/resetPassword/${resetToken}`;
+  const resetUrl = `${getSiteUrl()}/resetPassword/${resetToken}`;
 
   try {
     await new Email(user, resetUrl).sendPasswordReset();
@@ -288,6 +303,14 @@ exports.restrictTo = (...roles) => {
   };
 };
 
+// Demo accounts are public, so they are not allowed to do things like bulk delete
+exports.blockDemo = (req, res, next) => {
+  if (req.user.isDemo) {
+    return next(new AppError('This is turned off for demo accounts', 403));
+  }
+  next();
+};
+
 // Allows the owner of the resource along with the given roles
 exports.restrictToSelfOr = (...roles) => {
   return (req, res, next) => {
@@ -345,7 +368,7 @@ exports.oneTimeLogin = catchAsync(async (req, res, next) => {
   createAndSendToken(user, 200, res);
 });
 
-exports.checkMembership = catchAsync(async (req, res, next) => {
+exports.checkMembership = catchAsync(async (req, res) => {
   const { role, renewalDate, _id } = req.user;
 
   if (role === 'member') {
@@ -359,5 +382,6 @@ exports.checkMembership = catchAsync(async (req, res, next) => {
       });
     }
   }
-  next();
+
+  res.status(200).json({ membershipExpired: false });
 });
