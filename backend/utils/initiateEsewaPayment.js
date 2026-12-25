@@ -1,4 +1,4 @@
-const { EsewaPaymentGateway } = require('esewajs');
+const loadEsewa = require('./loadEsewa');
 const Transaction = require('../models/transactionModel');
 const membershipPlans = require('./membershipPlans');
 
@@ -14,6 +14,7 @@ exports.initiateEsewaPaymentInternal = async ({
   }
 
   const amount = plan.price;
+  const { EsewaPaymentGateway } = await loadEsewa();
   const reqPayment = await EsewaPaymentGateway(
     amount,
     0,

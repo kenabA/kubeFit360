@@ -4,7 +4,7 @@ const APIFeatures = require('../utils/APIFeatures');
 const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
 const filterObj = require('../utils/filterObj');
-const { generateUniqueId } = require('esewajs');
+const { randomUUID } = require('crypto');
 
 const {
   initiateEsewaPaymentInternal,
@@ -263,7 +263,7 @@ exports.processClientRequest = catchAsync(async (req, res, next) => {
     const paymentUrl = await initiateEsewaPaymentInternal({
       user_id: client._id,
       membershipType: client.membershipType,
-      transaction_uuid: generateUniqueId(),
+      transaction_uuid: randomUUID(),
     });
 
     try {
@@ -393,7 +393,7 @@ exports.extendMembership = catchAsync(async (req, res, next) => {
   const paymentUrl = await initiateEsewaPaymentInternal({
     user_id: clientIdFromParams,
     membershipType: membershipType,
-    transaction_uuid: generateUniqueId(),
+    transaction_uuid: randomUUID(),
   });
 
   try {

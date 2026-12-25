@@ -1,4 +1,4 @@
-const { EsewaCheckStatus } = require('esewajs');
+const loadEsewa = require('../utils/loadEsewa');
 const Transaction = require('../models/transactionModel');
 const {
   initiateEsewaPaymentInternal,
@@ -48,6 +48,7 @@ const paymentStatus = async (req, res) => {
         .json({ message: 'This payment has already been verified' });
     }
 
+    const { EsewaCheckStatus } = await loadEsewa();
     const paymentStatusCheck = await EsewaCheckStatus(
       transaction.amount,
       transaction.transaction_uuid,
