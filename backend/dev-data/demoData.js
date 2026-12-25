@@ -56,6 +56,10 @@ const addDemoData = async () => {
     joinDate: daysFromNow(-150 + i * 5),
     createdAt: daysFromNow(-150 + i * 5),
     ...extra,
+    // Stays the same after each reset so that nobody gets logged out
+    ...(extra?.isDemo && {
+      _id: new mongoose.Types.ObjectId(String(i).padStart(24, '0')),
+    }),
   });
 
   const admin = person('Demo Admin', 'admin', 1, {
