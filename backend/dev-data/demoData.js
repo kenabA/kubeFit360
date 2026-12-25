@@ -266,25 +266,15 @@ const addDemoData = async () => {
 
 // Replaces the demo data with a fresh copy, real data is never touched
 const resetDemo = async () => {
-  const demoAdmin = await User.findOne({ isDemo: true, role: 'admin' }).select(
-    '+isSample',
-  );
-  // The first version of the demo data was not marked with isSample
-  const isOldVersion = demoAdmin && !demoAdmin.isSample;
+  const demoAdmin = await User.findOne({ isDemo: true, role: 'admin' });
 
-  if (
-    demoAdmin &&
-    !isOldVersion &&
-    Date.now() - demoAdmin.createdAt < RESET_AFTER
-  ) {
+  if (demoAdmin && Date.now() - demoAdmin.createdAt < RESET_AFTER) {
     return 'The demo data is already up to date';
   }
 
-  await User.deleteMany(
-    isOldVersion ? { email: /@example\.com$/ } : { isSample: true },
-  );
   await Promise.all(
     [
+      User,
       Equipment,
       RecentActivity,
       Notice,
@@ -293,7 +283,7 @@ const resetDemo = async () => {
       WorkoutPlan,
       WorkoutPlanRequests,
       WorkoutPlanTemplate,
-    ].map((Model) => Model.deleteMany(isOldVersion ? {} : { isSample: true })),
+    ].map((Model) => Model.deleteMany({ isSample: true })),
   );
   await addDemoData();
   // Makes sure that the unique fields are ready
