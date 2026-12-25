@@ -4,6 +4,9 @@ import useHandleNavigate from "@/hooks/useHandleNavigate";
 import { TLoginFormProps } from "@/system/pages/login/types";
 
 import apiLogin from "@/system/services/auth/apiLogin";
+import apiDemoLogin from "@/system/services/auth/apiDemoLogin";
+import { TAuthApiResponse, TRole } from "@/system/lib/types";
+import { TUserDetails } from "@/system/stores/user/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useSignIn from "react-auth-kit/hooks/useSignIn";
 
@@ -12,9 +15,8 @@ function useLogin() {
   const signIn = useSignIn();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { mutate: login, isPending } = useMutation({
-    mutationFn: (loginDetails: TLoginFormProps) => apiLogin(loginDetails),
-    onSuccess: async (userData) => {
+  const mutationHandlers = {
+    onSuccess: async (userData: TAuthApiResponse<TUserDetails>) => {
       if (
         signIn({
           auth: { token: userData.token, type: "Bearer" },
@@ -46,7 +48,7 @@ function useLogin() {
         }
       }
     },
-    onError: (err) => {
+    onError: (err: Error) => {
       console.log(err.message);
       toast({
         variant: "error",
@@ -54,8 +56,19 @@ function useLogin() {
         description: err.message,
       });
     },
+  };
+
+  const { mutate: login, isPending } = useMutation({
+    mutationFn: (loginDetails: TLoginFormProps) => apiLogin(loginDetails),
+    ...mutationHandlers,
   });
-  return { login, isPending };
+
+  const { mutate: demoLogin, isPending: isDemoPending } = useMutation({
+    mutationFn: (role: TRole) => apiDemoLogin(role),
+    ...mutationHandlers,
+  });
+
+  return { login, isPending, demoLogin, isDemoPending };
 }
 
 export default useLogin;
