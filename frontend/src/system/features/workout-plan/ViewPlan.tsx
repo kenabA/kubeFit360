@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import {
   Dialog,
   DialogContent,
@@ -42,7 +43,7 @@ export default function ViewPlan({
           <div
             className="client-workout-plan break-words"
             dangerouslySetInnerHTML={{
-              __html: data?.workoutPlan || "",
+              __html: DOMPurify.sanitize(data?.workoutPlan || ""),
             }}
           />
         ) : (

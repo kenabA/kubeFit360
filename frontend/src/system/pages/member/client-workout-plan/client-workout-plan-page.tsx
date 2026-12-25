@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import { Button } from "@/components";
 import { ThemedDialog } from "@/components/dialog/Dialog";
 import { Heading } from "@/components/heading/Heading";
@@ -125,7 +126,7 @@ export default function ClientWorkoutPlan() {
               <div
                 className="client-workout-plan break-words list-with-disc list-with-decimal"
                 dangerouslySetInnerHTML={{
-                  __html: data.workoutPlan,
+                  __html: DOMPurify.sanitize(data.workoutPlan),
                 }}
               />
             ) : isPending ? (
