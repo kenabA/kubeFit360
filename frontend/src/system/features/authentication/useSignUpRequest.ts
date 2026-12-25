@@ -20,7 +20,7 @@ function useSignUpRequest() {
       toast({
         variant: "success",
         title: "Request Submitted",
-        description: "Check your email for further instructions.",
+        description: "We will email you the payment link once it is approved.",
       });
     },
     onError: (err) => {
