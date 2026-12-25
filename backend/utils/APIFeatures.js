@@ -1,4 +1,4 @@
-const { default: mongoose } = require('mongoose');
+const searchRegex = require('./searchRegex');
 
 class APIFeatures {
   constructor(query, queryString, config = {}) {
@@ -25,48 +25,29 @@ class APIFeatures {
     return this;
   }
 
-  async search(queryStr) {
-    const searchRegex = { $regex: this.queryString.search, $options: 'i' };
-    const isNumeric = !isNaN(searchRegex);
+  search(queryStr) {
+    const regex = searchRegex(this.queryString.search);
+    const isNumeric = !isNaN(this.queryString.search);
 
-    const {
-      includeUserFields = false,
-      userFields = ['member', 'trainer'], // optional: define which user-linked fields to use
-    } = this.config; // Destructing the options object
-
-    let userIds = [];
-
-    if (includeUserFields) {
-      // First find matching users
-      const matchingUsers = await mongoose
-        .model('User')
-        .find({
-          name: searchRegex,
-        })
-        .select('_id');
-
-      userIds = matchingUsers.map((user) => user._id);
-      console.log('User IDs matching the search term:');
-    }
+    // optional: the user-linked fields, and the users matching the search
+    const { userFields = [], userIds = [] } = this.config;
 
     // Build search conditions
     const searchConditions = [
-      { name: searchRegex },
-      { email: searchRegex },
-      { equipmentName: searchRegex },
-      { serialNumber: searchRegex },
-      { brandName: searchRegex },
-      { model: searchRegex },
+      { name: regex },
+      { email: regex },
+      { equipmentName: regex },
+      { serialNumber: regex },
+      { brandName: regex },
+      { model: regex },
     ];
 
-    if (includeUserFields && userIds.length > 0) {
-      userFields.forEach((field) => {
-        searchConditions.push({ [field]: { $in: userIds } });
-      });
-    }
+    userFields.forEach((field) => {
+      searchConditions.push({ [field]: { $in: userIds } });
+    });
 
     if (isNumeric) {
-      searchConditions.push({ phoneNumber: parseInt(this.queryString.search) });
+      searchConditions.push({ phoneNumber: Number(this.queryString.search) });
     }
 
     const searchQuery = { ...queryStr, $or: searchConditions };
@@ -81,7 +62,7 @@ class APIFeatures {
   }
 
   paginate() {
-    const page = this.queryString.page * 1 || 1;
+    const page = Math.max(1, parseInt(this.queryString.page, 10) || 1);
     const limit = 10;
     const skip = (page - 1) * limit;
     this.query = this.query.skip(skip).limit(limit);

@@ -1,6 +1,7 @@
 const Notice = require('../models/noticesModal');
 const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
+const searchRegex = require('../utils/searchRegex');
 
 exports.getAllNotices = catchAsync(async (req, res, next) => {
   const { search, status } = req.query;
@@ -9,8 +10,8 @@ exports.getAllNotices = catchAsync(async (req, res, next) => {
   if (search) {
     query = query.find({
       $or: [
-        { title: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
+        { title: searchRegex(search) },
+        { description: searchRegex(search) },
       ],
     });
   }
@@ -28,7 +29,7 @@ exports.getAllNotices = catchAsync(async (req, res, next) => {
 
   if (status) {
     enrichedNotices = enrichedNotices.filter(
-      (notice) => notice.status === status.toLowerCase(),
+      (notice) => notice.status === String(status).toLowerCase(),
     );
   }
 

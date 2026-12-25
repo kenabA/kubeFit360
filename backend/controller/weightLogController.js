@@ -38,7 +38,7 @@ exports.getWeights = catchAsync(async (req, res) => {
   }
 
   const { range } = req.query;
-  const days = parseInt(range || '90d');
+  const days = parseInt(range, 10) || 90;
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - days);
 

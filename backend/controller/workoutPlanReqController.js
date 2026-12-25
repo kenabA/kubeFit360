@@ -1,7 +1,9 @@
 const WorkoutPlanRequests = require('../models/workoutPlanReqModal');
+const User = require('../models/userModal');
 const APIFeatures = require('../utils/APIFeatures');
 const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
+const searchRegex = require('../utils/searchRegex');
 
 exports.createWorkoutPlanRequests = catchAsync(async (req, res, next) => {
   if (!req.body || Object.keys(req.body).length === 0) {
@@ -32,12 +34,17 @@ exports.deleteAllWorkoutPlanRequests = catchAsync(async (req, res, next) => {
 });
 
 exports.getAllWorkoutPlanRequests = catchAsync(async (req, res, next) => {
+  // The names are on the users, so find the matching users first
+  const users = req.query.search
+    ? await User.find({ name: searchRegex(req.query.search) }).select('_id')
+    : [];
+
   const queryWithFilter = new APIFeatures(
     WorkoutPlanRequests.find(),
     req.query,
     {
-      includeUserFields: true,
       userFields: ['member', 'trainer'],
+      userIds: users.map((user) => user._id),
     },
   ).filter();
 
