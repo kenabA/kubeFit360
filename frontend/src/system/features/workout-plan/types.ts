@@ -7,7 +7,8 @@ export type TCreateWorkoutPlanForm = z.infer<typeof workoutPlanSchema>;
 
 export type TWorkoutPlan = {
   _id: string;
-  request: TWorkoutPlanRequest;
+  // This is null once the request has been deleted
+  request: TWorkoutPlanRequest | null;
   workoutPlan: string;
   createdAt: string;
   updatedAt: string;

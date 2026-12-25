@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { ThemedDialog } from "@/components/dialog/Dialog";
 import useRecordWeight from "@/system/features/weights/useRecordWeight";
 import { TWeightFormProps } from "../weight-popover/types";
+import { getInitial } from "@/lib/utils";
 
 export default function Topbar() {
   const [lastWeightData, setLastWeightData] = useState<TWeightFormProps | null>(
@@ -46,7 +47,7 @@ export default function Topbar() {
               />
             ) : (
               <div className="bg-tertiary text-primary-hover font-bold text-md size-full flex items-center justify-center">
-                {user?.name[0].toLocaleUpperCase()}
+                {getInitial(user?.name)}
               </div>
             )}
           </figure>

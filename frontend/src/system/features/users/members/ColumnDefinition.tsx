@@ -13,7 +13,7 @@ import {
 import { EllipsisVertical } from "lucide-react";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { Badge } from "@/components/ui/badge";
-import { formatTime } from "@/lib/utils";
+import { formatTime, getInitial } from "@/lib/utils";
 import { Button } from "@/components";
 
 export default function ColumnDefinition(
@@ -42,7 +42,7 @@ export default function ColumnDefinition(
               />
             ) : (
               <div className="bg-tertiary size-full text-primary font-bold text-sm text-center items-center justify-center flex">
-                {row.original.name.split(" ")[0][0] || "--"}
+                {getInitial(row.original.name)}
               </div>
             )}
           </figure>

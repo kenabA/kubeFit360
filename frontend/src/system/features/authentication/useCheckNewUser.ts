@@ -3,14 +3,14 @@ import { AxiosError } from "axios";
 
 import apiCheckNewUser from "@/system/services/users/apiCheckNewUser";
 
-function useCheckNewUser() {
+function useCheckNewUser(enabled: boolean) {
   const { isPending, data, error } = useQuery<
     { passwordSet: boolean },
     AxiosError
   >({
     queryFn: () => apiCheckNewUser(),
     queryKey: ["currentUser"],
-    enabled: true,
+    enabled,
   });
 
   return { isPending, data, error };

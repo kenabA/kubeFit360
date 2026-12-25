@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import "./config/zod";
 import App from "./App.tsx";
+import ErrorBoundary from "./components/error/error-boundary.tsx";
 import { BrowserRouter } from "react-router";
 import { Toaster } from "./components/ui/toast/toaster.tsx";
 import Loading from "@/components/loading/Loading";
@@ -20,7 +21,9 @@ createRoot(document.getElementById("root")!).render(
         <Suspense fallback={<Loading />}>
           <BrowserRouter>
             <Toaster />
-            <App />
+            <ErrorBoundary>
+              <App />
+            </ErrorBoundary>
           </BrowserRouter>
         </Suspense>
       </AuthProvider>

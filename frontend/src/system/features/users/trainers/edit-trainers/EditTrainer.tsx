@@ -67,7 +67,7 @@ export default function EditTrainer({
     reset({
       name: trainer?.name,
       address: trainer?.address,
-      birthDate: trainer?.birthDate.slice(0, 10),
+      birthDate: trainer?.birthDate?.slice(0, 10),
       email: trainer?.email,
       gender: trainer?.gender,
       userImage: trainer?.userImage,

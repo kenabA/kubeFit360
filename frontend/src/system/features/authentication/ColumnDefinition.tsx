@@ -1,4 +1,4 @@
-import { cn, formatTime } from "@/lib/utils";
+import { cn, formatTime, getInitial } from "@/lib/utils";
 import Status from "@/system/components/status/Status";
 
 import { ColumnDef } from "@tanstack/react-table";
@@ -27,7 +27,7 @@ export default function ColumnDefinition(
           <figure className="size-[30px] rounded-full border-[1px] border-primary bg-secondary overflow-hidden shadow-button ">
             {
               <div className="bg-tertiary size-full text-primary font-bold text-sm text-center items-center justify-center flex">
-                {row.original.name.split(" ")[0][0] || "--"}
+                {getInitial(row.original.name)}
               </div>
             }
           </figure>

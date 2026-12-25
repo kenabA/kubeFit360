@@ -48,8 +48,9 @@ export type TWorkoutPlanRequest = {
   _id: string;
   height: THeight;
   weight: number;
-  member: TUserDetails;
-  trainer: TUserDetails;
+  // These are null once the user has been deleted
+  member: TUserDetails | null;
+  trainer: TUserDetails | null;
   status: TWorkoutPlanStatus;
   generatedPlan?: string;
   fitnessLevel: TFitnessLevel;

@@ -48,7 +48,7 @@ export default function CreateWorkoutPlan() {
   function handleCreateWorkoutPlan(content: string) {
     if (id) {
       const data: TCreateWorkoutPlanForm = {
-        member: workoutRequest?.member._id || "",
+        member: workoutRequest?.member?._id || "",
         request: id,
         workoutPlan: content,
       };
@@ -56,12 +56,12 @@ export default function CreateWorkoutPlan() {
     }
   }
 
-  if (!workoutRequest) {
-    return <Loading />;
-  }
-
   if (error) {
     return <Error error={error} />;
+  }
+
+  if (!workoutRequest) {
+    return <Loading />;
   }
 
   return (

@@ -8,6 +8,7 @@ import Spinner from "./system/components/spinner";
 import WebsiteLayout from "./layout/website-layout";
 import LandingPage from "./website/pages/landing-page";
 import { ROUTES } from "./config/appRoutes";
+import useUserStore from "./system/stores/user/useUserStore";
 import SuccessStories from "./website/layout/sections/success-stories/success-stories-section";
 
 import Membership from "./website/layout/sections/membership/membership-section";
@@ -46,9 +47,9 @@ export default function App() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      queryClient.setQueryData(["user"], JSON.parse(storedUser));
+    const { user } = useUserStore.getState();
+    if (user) {
+      queryClient.setQueryData(["user"], user);
     }
   }, [queryClient]);
 

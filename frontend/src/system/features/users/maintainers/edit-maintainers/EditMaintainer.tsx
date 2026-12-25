@@ -69,7 +69,7 @@ export default function EditMaintainer({
     reset({
       name: maintainer?.name,
       address: maintainer?.address,
-      birthDate: maintainer?.birthDate.slice(0, 10),
+      birthDate: maintainer?.birthDate?.slice(0, 10),
       email: maintainer?.email,
 
       gender: maintainer?.gender,

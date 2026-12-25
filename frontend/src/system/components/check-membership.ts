@@ -5,18 +5,12 @@ import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import { TUserDetails } from "../stores/user/types";
 
 const CheckMembership = () => {
-  const { data, isPending } = useCheckMembership();
   const user = useAuthUser<TUserDetails>();
+  const { data, isPending } = useCheckMembership(user?.role === "member");
 
   const setSubscriptionStatus = useUserStore(
     (state) => state.setSubscriptionExpired
   );
-
-  if (user?.role !== "member") {
-    return null;
-  }
-
-  console.log(data);
 
   useEffect(() => {
     if (!isPending && typeof data?.membershipExpired === "boolean") {

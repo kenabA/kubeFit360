@@ -12,7 +12,7 @@ import {
 import { EllipsisVertical } from "lucide-react";
 import { Icon } from "@iconify/react/dist/iconify.js";
 
-import { formatTime } from "@/lib/utils";
+import { formatTime, getInitial } from "@/lib/utils";
 import { TWorkoutPlanRequest } from "@/system/features/workout-plan-requests/types";
 import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import { TUserDetails } from "@/system/stores/user/types";
@@ -36,21 +36,21 @@ export default function ColumnDefinition(
       cell: ({ row }) => (
         <span className="text-gray flex items-center gap-3 pl-[30px]">
           <figure className="size-[30px] rounded-full border-[1px] border-primary bg-secondary overflow-hidden shadow-button ">
-            {row.original.member.userImage ? (
+            {row.original.member?.userImage ? (
               <img
                 className="size-full object-cover object-center"
-                src={row.original.member.userImage}
+                src={row.original.member?.userImage}
                 alt="An icon of the maintainer"
               />
             ) : (
               <>
                 <div className="bg-tertiary size-full text-primary font-bold text-sm text-center items-center justify-center flex">
-                  {row.original.member.name.split(" ")[0][0] || "--"}
+                  {getInitial(row.original.member?.name)}
                 </div>
               </>
             )}
           </figure>
-          {row.original.member.name || "--"}
+          {row.original.member?.name || "Deleted User"}
         </span>
       ),
     },
@@ -58,7 +58,7 @@ export default function ColumnDefinition(
       accessorKey: "gender",
       header: "Gender",
       cell: ({ row }) => (
-        <span className="capitalize">{row.original.member.gender || "--"}</span>
+        <span className="capitalize">{row.original.member?.gender || "--"}</span>
       ),
     },
     {
@@ -80,19 +80,19 @@ export default function ColumnDefinition(
       header: "Assigned To",
       cell: ({ row }) => (
         <span>
-          {row.original.trainer._id === user?._id ? (
+          {!!user && row.original.trainer?._id === user._id ? (
             <span className="text-gray flex items-center gap-3">
               <figure className="size-[30px] rounded-full border-[1px] border-primary bg-secondary overflow-hidden shadow-button ">
-                {row.original.trainer.userImage ? (
+                {row.original.trainer?.userImage ? (
                   <img
                     className="size-full object-cover object-center"
-                    src={row.original.trainer.userImage}
+                    src={row.original.trainer?.userImage}
                     alt="An icon of the maintainer"
                   />
                 ) : (
                   <>
                     <div className="bg-tertiary size-full text-primary font-bold text-sm text-center items-center justify-center flex">
-                      {row.original.trainer.name.split(" ")[0][0] || "--"}
+                      {getInitial(row.original.trainer?.name)}
                     </div>
                   </>
                 )}
@@ -102,21 +102,21 @@ export default function ColumnDefinition(
           ) : (
             <span className="text-gray flex items-center gap-3">
               <figure className="size-[30px] rounded-full border-[1px] border-primary bg-secondary overflow-hidden shadow-button ">
-                {row.original.trainer.userImage ? (
+                {row.original.trainer?.userImage ? (
                   <img
                     className="size-full object-cover object-center"
-                    src={row.original.trainer.userImage}
+                    src={row.original.trainer?.userImage}
                     alt="An icon of the maintainer"
                   />
                 ) : (
                   <>
                     <div className="bg-tertiary size-full text-primary font-bold text-sm text-center items-center justify-center flex">
-                      {row.original.trainer.name.split(" ")[0][0] || "--"}
+                      {getInitial(row.original.trainer?.name)}
                     </div>
                   </>
                 )}
               </figure>
-              {row.original.trainer.name || "--"}
+              {row.original.trainer?.name || "Deleted User"}
             </span>
           )}
         </span>

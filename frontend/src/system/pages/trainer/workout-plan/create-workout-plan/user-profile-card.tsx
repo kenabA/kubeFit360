@@ -1,4 +1,4 @@
-import { calculateAge, cn } from "@/lib/utils";
+import { calculateAge, cn, getInitial } from "@/lib/utils";
 import Tag from "@/system/components/tag/Tag";
 import { TWorkoutPlanRequest } from "@/system/features/workout-plan-requests/types";
 
@@ -27,18 +27,18 @@ export default function UserProfileCard({
               />
             ) : (
               <div className="bg-tertiary size-full text-primary font-bold text-2xl text-center items-center justify-center flex">
-                {userData.name?.split(" ")[0][0] ?? "--"}
+                {getInitial(userData?.name)}
               </div>
             )}
           </figure>
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-0">
               <span className="font-semibold text-lg text-gray-secondary">
-                {userData?.name}
+                {userData?.name ?? "Deleted User"}
               </span>
               <span className="text-sm text-gray-secondary">
-                {calculateAge(data.member.birthDate)} years old /{" "}
-                <span className="capitalize">{userData.gender}</span>
+                {calculateAge(userData?.birthDate)} years old /{" "}
+                <span className="capitalize">{userData?.gender ?? "--"}</span>
               </span>
             </div>
             <div className="flex gap-2 items-center justify-start flex-wrap">

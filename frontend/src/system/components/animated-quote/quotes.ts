@@ -3,7 +3,7 @@ export interface Quote {
   author: string;
 }
 
-export const quotes: Quote[] = [
+export const quotes: [Quote, ...Quote[]] = [
   {
     text: "The only bad workout is the one that didn't happen.",
     author: "Unknown",

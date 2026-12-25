@@ -27,7 +27,7 @@ export default function UserInfoBar({ data }: { data: TWorkoutPlanRequest }) {
           />
         }
         label="age / gender"
-        value={`${calculateAge(data.member.birthDate)} / ${data.member.gender}`}
+        value={`${calculateAge(data.member?.birthDate)} / ${data.member?.gender ?? "--"}`}
       />
       <InfoCard
         icon={

@@ -1,13 +1,20 @@
 import { clsx, type ClassValue } from "clsx";
-import { format, parseISO } from "date-fns";
+import { format, isValid, parseISO } from "date-fns";
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatTime(isoTimestamp: string, formatStr?: string) {
-  return format(parseISO(isoTimestamp), formatStr || "MMM dd, hh:mm a");
+// Shows "--" when there is no date, as format throws an error on invalid dates
+export function formatTime(isoTimestamp?: string | null, formatStr?: string) {
+  const date = parseISO(isoTimestamp || "");
+  if (!isValid(date)) return "--";
+  return format(date, formatStr || "MMM dd, hh:mm a");
+}
+
+export function getInitial(name?: string | null) {
+  return name?.trim().charAt(0).toUpperCase() || "--";
 }
 
 export function capitalize(str: string) {
@@ -17,7 +24,7 @@ export function capitalize(str: string) {
 export function formatParams(params: { [key: string]: string }) {
   const formattedParams: { [key: string]: string } = {};
   Object.keys(params).forEach((key) => {
-    formattedParams[toCamelCase(key)] = params[key];
+    formattedParams[toCamelCase(key)] = params[key] ?? "";
   });
   return formattedParams;
 }
@@ -33,7 +40,9 @@ export function toCamelCase(str: string) {
     .join("");
 }
 
-export const calculateAge = (dobString: string) => {
+export const calculateAge = (dobString?: string) => {
+  if (!dobString) return "--";
+
   const dob = new Date(dobString);
   const today = new Date();
 

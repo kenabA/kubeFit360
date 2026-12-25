@@ -27,7 +27,7 @@ export function AnimatedQuote() {
           setDisplayText("");
           const nextIndex = (currentIndex + 1) % quotes.length;
           setCurrentIndex(nextIndex);
-          setCurrentQuote(quotes[nextIndex]);
+          setCurrentQuote(quotes[nextIndex] ?? quotes[0]);
         }, 3000); // Display complete quote for 3 seconds
       }
     };

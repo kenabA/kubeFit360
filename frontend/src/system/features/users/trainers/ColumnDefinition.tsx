@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/popover";
 import { EllipsisVertical } from "lucide-react";
 import { Icon } from "@iconify/react/dist/iconify.js";
+import { getInitial } from "@/lib/utils";
 
 export default function ColumnDefinition(
   setSelectedIds: React.Dispatch<React.SetStateAction<string>>,
@@ -38,7 +39,7 @@ export default function ColumnDefinition(
               />
             ) : (
               <div className="bg-tertiary size-full text-primary font-bold text-sm text-center items-center justify-center flex">
-                {row.original.name.split(" ")[0][0] || "--"}
+                {getInitial(row.original.name)}
               </div>
             )}
           </figure>

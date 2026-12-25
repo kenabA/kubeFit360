@@ -10,7 +10,7 @@ export type TUserStore = {
 export type TUserDetails = {
   _id: string;
   address: string;
-  birthDate: string;
+  birthDate?: string;
   name: string;
   email: string;
   phoneNumber: string;
@@ -24,6 +24,6 @@ export type TUserDetails = {
 
 export type TClientDetails = TUserDetails & {
   membershipType: "basic" | "enterprise";
-  renewalDate: string;
+  renewalDate?: string;
   active: boolean;
 };

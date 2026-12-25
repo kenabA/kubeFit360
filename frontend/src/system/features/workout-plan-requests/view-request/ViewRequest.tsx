@@ -76,7 +76,7 @@ export default function ViewRequest({
   const isApproved = workoutRequest?.status === "approved";
   const isGenerated = workoutRequest?.status === "generated";
 
-  const isAssignee = workoutRequest?.trainer._id === auth?._id;
+  const isAssignee = !!auth && workoutRequest?.trainer?._id === auth._id;
 
   useEffect(() => {
     if (isSuccess || error) {

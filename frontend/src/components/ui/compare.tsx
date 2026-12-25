@@ -125,7 +125,8 @@ export const Compare = ({
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
       if (!autoplay) {
-        handleStart(e.touches[0].clientX);
+        const touch = e.touches[0];
+        if (touch) handleStart(touch.clientX);
       }
     },
     [handleStart, autoplay]
@@ -140,7 +141,8 @@ export const Compare = ({
   const handleTouchMove = useCallback(
     (e: React.TouchEvent) => {
       if (!autoplay) {
-        handleMove(e.touches[0].clientX);
+        const touch = e.touches[0];
+        if (touch) handleMove(touch.clientX);
       }
     },
     [handleMove, autoplay]

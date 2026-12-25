@@ -129,12 +129,12 @@ export default function MemberDashboard() {
                       <InfoBar
                         icon="mdi:teach-poll"
                         label="Trainer"
-                        value={data?.request.trainer.name || "Professional"}
+                        value={data?.request?.trainer?.name || "Professional"}
                       />
                       <InfoBar
                         icon="mingcute:time-fill"
                         label="Created At"
-                        value={formatTime(data?.createdAt || "")}
+                        value={formatTime(data?.createdAt)}
                       />
                     </div>
                     <Button

@@ -10,9 +10,7 @@ export default function CheckNewUser() {
   // CHECK FOR MEMBERSHIP AS WELL HERE NAI
   const user = useAuthUser<TUserDetails>();
 
-  if (!user) return;
-
-  const { data, isPending } = useCheckNewUser();
+  const { data, isPending } = useCheckNewUser(!!user);
   const setIsNewUser = useUserStore((state) => state.setIsNewUser);
 
   useEffect(() => {
