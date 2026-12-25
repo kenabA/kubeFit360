@@ -1,12 +1,14 @@
-import { EsewaCheckStatus } from 'esewajs';
-import Transaction from '../models/transactionModel.js';
-import { initiateEsewaPaymentInternal } from '../utils/initiateEsewaPayment.js';
-import Client from '../models/clientModal.js';
+const { EsewaCheckStatus } = require('esewajs');
+const Transaction = require('../models/transactionModel');
+const {
+  initiateEsewaPaymentInternal,
+} = require('../utils/initiateEsewaPayment');
+const Client = require('../models/clientModal');
 
-import {
+const {
   createAndSendAndMailToken,
   createAndSendToken,
-} from '../utils/token.js';
+} = require('../utils/token');
 
 const EsewaInitiatePayment = async (req, res) => {
   const { user_id, membershipType, transaction_uuid } = req.body;
@@ -25,13 +27,26 @@ const EsewaInitiatePayment = async (req, res) => {
   }
 };
 
+const MONTHS_BY_PLAN = { basic: 1, enterprise: 6 };
+
 const paymentStatus = async (req, res) => {
   const { transaction_uuid } = req.body; // Extract data from request body
+
+  if (typeof transaction_uuid !== 'string') {
+    return res.status(400).json({ message: 'Transaction not found' });
+  }
+
   try {
-    // Find the transaction by its signature
     const transaction = await Transaction.findOne({ transaction_uuid });
     if (!transaction) {
       return res.status(400).json({ message: 'Transaction not found' });
+    }
+
+    // Stops the same payment from extending the membership more than once
+    if (transaction.status === 'COMPLETE') {
+      return res
+        .status(400)
+        .json({ message: 'This payment has already been verified' });
     }
 
     const paymentStatusCheck = await EsewaCheckStatus(
@@ -42,94 +57,61 @@ const paymentStatus = async (req, res) => {
     );
 
     if (
-      paymentStatusCheck.status === 200 &&
-      paymentStatusCheck.data.status === 'COMPLETE'
+      paymentStatusCheck.status !== 200 ||
+      paymentStatusCheck.data.status !== 'COMPLETE'
     ) {
-      // ✅ Set payment completed date
-      transaction.status = 'COMPLETE';
-
-      const client = await Client.findById(transaction.user._id);
-      if (!client) {
-        return res.status(404).json({ message: 'Client not found' });
-      }
-
-      if (client.active) {
-        if (client.membershipType === transaction.planType) {
-          // ✅ Calculate expiry based on planType
-          let monthsToAdd = 0;
-          if (transaction.planType === 'basic') {
-            monthsToAdd = 1;
-          } else if (transaction.planType === 'enterprise') {
-            monthsToAdd = 6;
-          }
-
-          const nowUTC = new Date();
-          const nepalTime = new Date(nowUTC.getTime() + 345 * 60 * 1000);
-          transaction.paidAt = nepalTime;
-
-          // ✅ Set expiry date // WATCH OUT FOR THEIR DUPLICATED VALUES IN THEIR BACKEND
-          const newExpiry = new Date(client.renewalDate);
-          newExpiry.setMonth(newExpiry.getMonth() + monthsToAdd);
-
-          transaction.expiresOn = newExpiry;
-          client.renewalDate = newExpiry;
-          client.active = true;
-
-          await transaction.save();
-          await client.save({ validateBeforeSave: false });
-          await createAndSendToken(client, 200, res);
-        } else {
-          const nowUTC = new Date();
-          const nepalTime = new Date(nowUTC.getTime() + 345 * 60 * 1000);
-          transaction.paidAt = nepalTime;
-          let monthsToAdd = 0;
-          if (transaction.planType === 'basic') {
-            return;
-          } else if (transaction.planType === 'enterprise') {
-            monthsToAdd = 6;
-            client.membershipType = 'enterprise';
-            // ✅ Set expiry date // WATCH OUT FOR THEIR DUPLICATED VALUES IN THEIR BACKEND
-            const newExpiry = new Date(client.renewalDate);
-            newExpiry.setMonth(newExpiry.getMonth() + monthsToAdd);
-            transaction.expiresOn = newExpiry;
-            client.renewalDate = newExpiry;
-            client.active = true;
-            await transaction.save();
-            await client.save({ validateBeforeSave: false });
-            await createAndSendToken(client, 200, res);
-          }
-        }
-      } else {
-        // ✅ Calculate expiry based on planType
-        let monthsToAdd = 0;
-        if (transaction.planType === 'basic') {
-          monthsToAdd = 1;
-        } else if (transaction.planType === 'enterprise') {
-          monthsToAdd = 6;
-        }
-
-        const nowUTC = new Date();
-        const nepalTime = new Date(nowUTC.getTime() + 345 * 60 * 1000);
-        transaction.paidAt = nepalTime;
-
-        // ✅ Set expiry date // WATCH OUT FOR THEIR DUPLICATED VALUES IN THEIR BACKEND
-        const expiresOn = new Date(nepalTime);
-        expiresOn.setMonth(expiresOn.getMonth() + monthsToAdd);
-        transaction.expiresOn = expiresOn;
-
-        await transaction.save();
-
-        // Modify the client object
-        client.status = 'active';
-        client.active = true;
-        client.renewalDate = expiresOn;
-
-        await createAndSendAndMailToken(client, 200, res, req);
-      }
-    } else {
       return res
         .status(400)
         .json({ message: 'Payment not completed yet or failed' });
+    }
+
+    const client = await Client.findById(transaction.user);
+    if (!client) {
+      return res.status(404).json({ message: 'Client not found' });
+    }
+
+    const isRenewal = client.active;
+
+    if (
+      isRenewal &&
+      client.membershipType === 'enterprise' &&
+      transaction.planType === 'basic'
+    ) {
+      return res.status(400).json({
+        message:
+          'Downgrades to Basic can only be made after your current plan expires.',
+      });
+    }
+
+    const nepalTime = new Date(Date.now() + 345 * 60 * 1000);
+
+    // Active members get the months added on top of their remaining days
+    const expiresOn = new Date(isRenewal ? client.renewalDate : nepalTime);
+    expiresOn.setMonth(
+      expiresOn.getMonth() + MONTHS_BY_PLAN[transaction.planType],
+    );
+
+    // Only one request can move the transaction to complete
+    const completed = await Transaction.findOneAndUpdate(
+      { _id: transaction._id, status: { $ne: 'COMPLETE' } },
+      { status: 'COMPLETE', paidAt: nepalTime, expiresOn },
+    );
+    if (!completed) {
+      return res
+        .status(400)
+        .json({ message: 'This payment has already been verified' });
+    }
+
+    client.status = 'active';
+    client.active = true;
+    client.membershipType = transaction.planType;
+    client.renewalDate = expiresOn;
+
+    if (isRenewal) {
+      await client.save({ validateBeforeSave: false });
+      await createAndSendToken(client, 200, res);
+    } else {
+      await createAndSendAndMailToken(client, 200, res);
     }
   } catch (error) {
     console.error('Error updating transaction status:', error);
@@ -137,4 +119,4 @@ const paymentStatus = async (req, res) => {
   }
 };
 
-export { EsewaInitiatePayment, paymentStatus };
+module.exports = { EsewaInitiatePayment, paymentStatus };
