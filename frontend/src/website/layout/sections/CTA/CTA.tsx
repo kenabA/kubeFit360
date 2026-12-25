@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/heading/Heading";
-import summary from "@/assets/website//images/CTA/Summary.jpg";
+import memberDashboard from "@/assets/website/images/CTA/member-dashboard.webp";
 import { useNavigate } from "react-router";
 
 export default function CTA() {
@@ -51,8 +51,8 @@ export default function CTA() {
         >
           <img
             className="size-full object-cover object-left-top  rounded-tl-2xl  shadow-cta"
-            src={summary}
-            alt="A screen shot of the system that the users will get access of."
+            src={memberDashboard}
+            alt="The member dashboard, showing the membership, workout plan and weight progress"
           />
         </figure>
       </div>

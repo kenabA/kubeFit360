@@ -3,6 +3,8 @@ import chrisevansBefore from "@/assets/website/images/Testimonials/chrisevans-sk
 import chrisevansAfter from "@/assets/website/images/Testimonials/chrisevans-bulk.webp";
 import nickAfter from "@/assets/website/images/Testimonials/nick-skinny.webp";
 import nickBefore from "@/assets/website/images/Testimonials/nick-fat.webp";
+import pullUpBefore from "@/assets/website/images/Testimonials/pull-up-before.webp";
+import pullUpAfter from "@/assets/website/images/Testimonials/pull-up-after.webp";
 
 export const successStories: TSuccessStories[] = [
   {
@@ -24,6 +26,6 @@ export const successStories: TSuccessStories[] = [
     name: "Alex Carter",
     testimonial:
       "Getting kubeFit was the best decision I made this year. I was new to working out, but the trainers here made me feel comfortable and guided me every step of the way. The equipment is top-notch, and the community is so supportive. I’ve seen incredible progress in just a few months, and I’m excited to keep going!",
-    image: [chrisevansBefore, chrisevansAfter],
+    image: [pullUpBefore, pullUpAfter],
   },
 ];

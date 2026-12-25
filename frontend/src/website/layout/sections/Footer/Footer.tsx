@@ -7,8 +7,25 @@ import x from "@/assets/website/svg/Footer/x.svg";
 import TermsAndCondition from "@/components/legal/TermsAndCondition";
 import PrivacyPolicy from "@/components/legal/PrivacyPolicy";
 import { GLOBAL_CONTACTS } from "@/constants";
+import { useToast } from "@/hooks/use-toast";
+
+const socialMedia = [
+  { name: "Instagram", icon: instagram },
+  { name: "Facebook", icon: facebook },
+  { name: "X", icon: x },
+];
 
 export default function Footer() {
+  const { toast } = useToast();
+
+  function handleComingSoon(name: string) {
+    toast({
+      variant: "info",
+      title: "Coming Soon!",
+      description: `Our ${name} page will be added soon.`,
+    });
+  }
+
   return (
     <section
       id="footer"
@@ -24,23 +41,15 @@ export default function Footer() {
           </span>
         </div>
         <div className="flex items-center gap-8">
-          <a
-            target="_blank"
-            href={"https://www.instagram.com/youngphysicalfitness.np/"}
-            rel="noopener noreferrer"
-          >
-            <img src={instagram} alt="Logo of Instagram" />
-          </a>
-          <a
-            target="_blank"
-            href={"https://www.facebook.com/youngphysicalfitness/"}
-            rel="noopener noreferrer"
-          >
-            <img src={facebook} alt="Logo of Facebook" />
-          </a>
-          <a onClick={() => alert("Coming Soon")} rel="noopener noreferrer">
-            <img src={x} alt="Logo of X" />
-          </a>
+          {socialMedia.map(({ name, icon }) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => handleComingSoon(name)}
+            >
+              <img src={icon} alt={`Logo of ${name}`} />
+            </button>
+          ))}
         </div>
       </div>
 
@@ -134,6 +143,18 @@ export default function Footer() {
           <TermsAndCondition />
         </div>
       </div>
+
+      <p className="col-span-full text-center text-gray-tertiary">
+        Designed and built by{" "}
+        <a
+          href="https://kenab.com.np"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary font-medium hover:text-primary-hover"
+        >
+          Kenab Kushal KC
+        </a>
+      </p>
     </section>
   );
 }
