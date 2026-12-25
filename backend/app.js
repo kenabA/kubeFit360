@@ -1,3 +1,5 @@
+// Must come first since the models are created by the routes
+require('./utils/demoScope');
 const express = require('express');
 const morgan = require('morgan');
 const userRouter = require('./routes/userRoutes');

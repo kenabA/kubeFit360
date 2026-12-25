@@ -1,3 +1,4 @@
+require('../utils/demoScope');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
@@ -27,6 +28,7 @@ const insert = (Model, docs) =>
       createdAt: new Date(),
       updatedAt: new Date(),
       __v: 0,
+      isSample: true,
       ...doc,
     })),
   );
@@ -56,7 +58,11 @@ const addDemoData = async () => {
     ...extra,
   });
 
-  const admin = person('Demo Admin', 'admin', 1, { isDemo: true });
+  const admin = person('Demo Admin', 'admin', 1, {
+    isDemo: true,
+    // Used to know when the demo data was last reset
+    createdAt: new Date(),
+  });
   const trainer = person('Demo Trainer', 'trainer', 2, { isDemo: true });
   const maintainer = person('Demo Maintainer', 'maintainer', 3, {
     isDemo: true,
@@ -254,22 +260,25 @@ const addDemoData = async () => {
   ]);
 };
 
-// Replaces everything except for the real admins with fresh demo data
+// Replaces the demo data with a fresh copy, real data is never touched
 const resetDemo = async () => {
-  const demoAdmin = await User.findOne({ isDemo: true, role: 'admin' });
+  const demoAdmin = await User.findOne({ isDemo: true, role: 'admin' }).select(
+    '+isSample',
+  );
+  // The first version of the demo data was not marked with isSample
+  const isOldVersion = demoAdmin && !demoAdmin.isSample;
 
-  // Never touch a database that this script did not fill in
-  if (!demoAdmin && (await User.exists({}))) {
-    return 'Skipped the demo data, the database already has other users';
-  }
-
-  if (demoAdmin && Date.now() - demoAdmin.updatedAt < RESET_AFTER) {
+  if (
+    demoAdmin &&
+    !isOldVersion &&
+    Date.now() - demoAdmin.createdAt < RESET_AFTER
+  ) {
     return 'The demo data is already up to date';
   }
 
-  await User.deleteMany({
-    $or: [{ role: { $ne: 'admin' } }, { isDemo: true }],
-  });
+  await User.deleteMany(
+    isOldVersion ? { email: /@example\.com$/ } : { isSample: true },
+  );
   await Promise.all(
     [
       Equipment,
@@ -280,7 +289,7 @@ const resetDemo = async () => {
       WorkoutPlan,
       WorkoutPlanRequests,
       WorkoutPlanTemplate,
-    ].map((Model) => Model.deleteMany({})),
+    ].map((Model) => Model.deleteMany(isOldVersion ? {} : { isSample: true })),
   );
   await addDemoData();
   // Makes sure that the unique fields are ready

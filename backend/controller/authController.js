@@ -10,6 +10,7 @@ const { createAndSendToken, clearCookie } = require('../utils/token');
 const Client = require('../models/clientModal');
 const Email = require('./../utils/email');
 const getSiteUrl = require('../utils/getSiteUrl');
+const { runAs } = require('../utils/demoScope');
 
 // exports.signup = catchAsync(async (req, res, next) => {
 
@@ -235,7 +236,7 @@ exports.protect = catchAsync(async (req, res, next) => {
   }
 
   req.user = currentUser;
-  next();
+  runAs(currentUser, next);
 });
 
 exports.authenticateUser = async (req, res, next) => {

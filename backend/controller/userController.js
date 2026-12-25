@@ -125,7 +125,7 @@ exports.updateMe = catchAsync(async (req, res, next) => {
   ]);
 
   const updatedUser = await User.findByIdAndUpdate(req.user.id, filteredBody, {
-    new: true,
+    returnDocument: 'after',
     runValidators: true,
   });
 
@@ -164,7 +164,7 @@ exports.updateUser = catchAsync(async (req, res, next) => {
     { _id: req.params.id },
     filteredBody,
     // To run the validators before updating the field & return a updated data
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
   if (!udpatedUser) {
     return next(new AppError('No user found with that id', 404));

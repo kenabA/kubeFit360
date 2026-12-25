@@ -79,7 +79,7 @@ exports.updateNotice = catchAsync(async (req, res, next) => {
     { _id: req.params.id },
     req.body,
     // To run the validators before updating the field & return a updated data
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
   if (!updatedNotice) {
     return next(new AppError('No notice found with that id', 404));

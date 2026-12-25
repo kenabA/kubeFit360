@@ -1,5 +1,6 @@
 const loadEsewa = require('./loadEsewa');
 const Transaction = require('../models/transactionModel');
+const getSiteUrl = require('./getSiteUrl');
 const membershipPlans = require('./membershipPlans');
 
 exports.initiateEsewaPaymentInternal = async ({
@@ -23,8 +24,8 @@ exports.initiateEsewaPaymentInternal = async ({
     transaction_uuid,
     process.env.MERCHANT_ID,
     process.env.SECRET,
-    process.env.SUCCESS_URL,
-    process.env.FAILURE_URL,
+    `${getSiteUrl()}/payment-success`,
+    `${getSiteUrl()}/payment-failure`,
     process.env.ESEWAPAYMENT_URL,
     undefined,
     undefined,

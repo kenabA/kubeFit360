@@ -80,7 +80,7 @@ exports.updateEquipment = catchAsync(async (req, res, next) => {
     { _id: req.params.id },
     req.body,
     // To run the validators before updating the field & return a updated data
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
   if (!updatedEquipment) {
     return next(new AppError('No equipment found with that id', 404));
