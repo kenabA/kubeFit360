@@ -110,13 +110,6 @@ export function SignupForm() {
             type="phone"
             error={errors.phoneNumber}
           />
-          <FloatingInput
-            register={register}
-            name="password"
-            label="Password"
-            type="password"
-            error={errors.password}
-          />
 
           <Button
             type="button"

@@ -9,7 +9,6 @@ async function apiCreateSignUpRequest(
   data: TSignupFormProps
 ): Promise<TApiResponse<any>> {
   try {
-    console.log(data);
     const response = await _axios.post(
       `${API_ROUTES.AUTH.SIGNUP_REQUEST}`,
       data
